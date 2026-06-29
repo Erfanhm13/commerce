@@ -1,0 +1,52 @@
+{% extends "auctions/layout.html" %}
+
+{% block win_count %}
+    {% if win_count > 0 %}
+    <span class="badge badge-danger">{{ win_count }}</span>
+    {% endif %}
+{% endblock %}
+
+{% block watchlist_count %}
+    {% if watchlist_count > 0 %}
+    <span class="badge badge-danger">{{ watchlist_count }}</span>
+    {% endif %}
+{% endblock %}
+
+{% block category %}
+    {% for category in categories %}
+        <li><a class="dropdown-item" href="{% url 'category' cat_id=category.id %}">{{ category }}</a></li>
+    {% endfor %}
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="{% url 'category' cat_id=0 %}">Other</a></li>
+{% endblock %}
+
+{% block body %}
+        <h2>Winning Listings</h2>
+    <div class="row">
+    {% for item in items %}
+    {% if not item.isActive %}
+    <a style="text-decoration: none;" href="{% url 'listing_page' item_id=item.id %}">
+    <div class="card">
+    <div class="card-img">
+        <div class="img">
+            <img class="in-card" src="{{ item.image }}" alt="">
+        </div>
+    </div>
+    <div class="card-title">{{ item.title }}</div>
+    <div class="card-subtitle">{{ item.description }}</div>
+    <hr class="card-divider">
+    <div class="card-footer">
+        <div class="card-price">
+            {% if item.lastBid == None %}
+            <span>Current Price : </span>$ {{ item.firstBid }}
+            {% else %}
+            <span>Current Price : </span>$ {{ item.lastBid.current_bid }}
+            {% endif %}
+        </div>
+    </div>
+    </div>
+    </a>
+    {% endif %}
+    {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "auctions/layout.html" %}
+
+{% block win_count %}
+    {% if win_count > 0 %}
+    <span class="badge badge-danger">{{ win_count }}</span>
+    {% endif %}
+{% endblock %}
+
+{% block watchlist_count %}
+    {% if watchlist_count > 0 %}
+    <span class="badge badge-danger">{{ watchlist_count }}</span>
+    {% endif %}
+{% endblock %}
+
+{% block category %}
+    {% for category in categories %}
+        <li><a class="dropdown-item" href="{% url 'category' cat_id=category.id %}">{{ category }}</a></li>
+    {% endfor %}
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="{% url 'category' cat_id=0 %}">Other</a></li>
+{% endblock %}
+
+{% block body %}
+    <main class="mt-5 pt-4">
+    <div class="container mt-5">
+      <div class="row">
+        <div class="col-md-6 mb-4">
+          <img src="{{ item.image }}" class="img-fluid" alt="">
+        </div>
+        <div class="col-md-6">
+          <div class="p-4">
+            <div class="mb-3">
+              {% if item.category == None %}
+                <span class="badge badge-info">No Category</span>
+              {% else %}
+                  <span class="badge badge-info">{{ item.category }}</span>
+              {% endif %}
+            </div>
+            <p class="lead font-weight-bold">
+                {{ item.title }}
+            </p>
+            <p class="lead">
+              {% if item.lastBid == None %}
+              <span>Current Price : ${{ item.firstBid }}</span>
+              {% else %}
+              <span>Current Price : ${{ item.lastBid.current_bid }}</span>
+                {% endif %}
+            </p>
+            <p class="lead font-weight-bolder">Description</p>
+            <p>{{ item.description }}</p>
+            <li class="">Listed by : {{ item.owner }}</li>
+            {% if user.is_authenticated %}
+            {% if item.isActive == False and item.winner == user %}
+                {% if item.winner == item.owner %}
+                <div class="alert alert-warning d-flex align-items-center mt-3" role="alert">
+                    You Closed this Auction Without Any Bid!
+                </div>
+                {% else %}
+                <div class="alert alert-success d-flex align-items-center mt-3" role="alert">
+                    Congratulations! You Are the Winner of this Auction
+                </div>
+                {% endif %}
+            {% else %}
+                  <form action="{% url 'listing_page' item_id=id %}" method="post">
+                  <div class="d-flex align-items-center my-3">
+                        {% csrf_token %}
+                        {{ bid_form }}
+                      <button type="submit" class="btn btn-outline-success">Submit</button>
+                  </div>
+                 </form>
+            {% if error %}
+            <div class="alert alert-warning d-flex align-items-center mt-3" role="alert">
+               Your Bid is not Greater Than Current Price
+            </div>
+            {% endif %}
+            {% if watchlist_user == False %}
+            <form action="{% url 'listing_page' item_id=id %}" method="post">
+                {% csrf_token %}
+                <input type="submit" name="add" value="Add to Wishlist" class="btn btn-outline-primary">
+            </form>
+            {% else %}
+            <form action="{% url 'listing_page' item_id=id %}" method="post">
+                {% csrf_token %}
+                <input type="submit" name="remove" value="Remove from Watchlist" class="btn btn-outline-danger">
+            </form>
+            {% endif %}
+            {% if user == item.owner %}
+            <form action="{% url 'listing_page' item_id=id %}" method="post">
+                  <div class="d-flex align-items-center my-3">
+                        {% csrf_token %}
+                        <input type="submit" name="close" value="Close this Auction" class="btn btn-outline-danger">
+                  </div>
+            </form>
+          {% endif %}
+          {% endif %}
+          {% endif %}
+          </div>
+        </div>
+      </div>
+      <hr>
+    {% if user.is_authenticated %}
+    {% if item.isActive %}
+    <form action="{% url 'listing_page' item_id=id %}" method="post">
+         <div class="d-flex align-items-center my-4">
+              {% csrf_token %}
+              {{ comment_form }}
+             <button type="submit" class="btn btn-outline-info mx-3">Post Comment</button>
+         </div>
+    </form>
+    {% endif %}
+    {% endif %}
+    {% for comment in comments reversed %}
+    {% if comment.item.title == item.title %}
+    <div class="comment-box">
+        <div class="row"><h6 class="ml-4">{{ comment.user }}</h6><span class="font-italic ml-4">{{ comment.date }}</span></div>
+        <div class="ml-4"><p class="lead">{{ comment.comment }}</p></div>
+    </div>
+    {% endif %}
+    {% endfor %}
+    </div>
+  </main>
+{% endblock %}
